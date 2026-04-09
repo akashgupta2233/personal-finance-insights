@@ -1,0 +1,4 @@
+Flask==3.0.0
+Flask-Login==0.7.0
+pyodbc==4.1.0
+reportlab==4.0.0

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="dashboard-summary">
+    <article class="summary-card">
+        <h3>This period income</h3>
+        <p>{{ monthly_income | round(2) }}</p>
+    </article>
+    <article class="summary-card">
+        <h3>This period spending</h3>
+        <p>{{ monthly_expense | round(2) }}</p>
+    </article>
+    <article class="summary-card">
+        <h3>Budget limit</h3>
+        <p>{{ budget_limit | round(2) }}</p>
+    </article>
+</section>
+<section class="insights">
+    <div>
+        <h4>Budget alert</h4>
+        {% if budget_alert %}
+            <p class="alert">Expenses this month ({{ monthly_expense | round(2) }}) exceed your budget ({{ budget_limit | round(2) }}).</p>
+        {% else %}
+            <p class="ok">Expenses within budget.</p>
+        {% endif %}
+    </div>
+    <div>
+        <h4>Forecast for next month</h4>
+        <p>{{ forecast | round(2) }}</p>
+    </div>
+</section>
+<section class="charts">
+    <div class="chart-card">
+        <h4>Monthly trend</h4>
+        <canvas id="trendChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <h4>Category breakdown</h4>
+        <canvas id="categoryChart"></canvas>
+    </div>
+</section>
+<section class="analysis">
+    <h4>Spending per category</h4>
+    <div class="category-grid">
+        {% for category, total in category_totals.items() %}
+            <div class="category-card">
+                <span>{{ category }}</span>
+                <strong>{{ total | round(2) }}</strong>
+            </div>
+        {% else %}
+            <p>No expenses yet.</p>
+        {% endfor %}
+    </div>
+</section>
+<script>
+const trendLabels = {{ trend_labels | safe }};
+const incomeSeries = {{ income_data | safe }};
+const expenseSeries = {{ expense_data | safe }};
+const categoryLabels = {{ category_labels | safe }};
+const categoryValues = {{ category_values | safe }};
+
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: trendLabels,
+        datasets: [
+            {
+                label: 'Income',
+                borderColor: '#4caf50',
+                backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                data: incomeSeries,
+                tension: 0.3,
+            },
+            {
+                label: 'Expenses',
+                borderColor: '#f44336',
+                backgroundColor: 'rgba(244, 67, 54, 0.2)',
+                data: expenseSeries,
+                tension: 0.3,
+            },
+        ],
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true },
+        },
+    },
+});
+
+new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: categoryLabels,
+        datasets: [
+            {
+                data: categoryValues,
+                backgroundColor: ['#ff8a65', '#42a5f5', '#ab47bc', '#26a69a', '#ffee58'],
+            },
+        ],
+    },
+    options: { responsive: true },
+});
+</script>
+{% endblock %}
